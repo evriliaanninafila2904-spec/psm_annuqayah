@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class WhatsappService
 {
@@ -17,6 +18,7 @@ class WhatsappService
 
     public function kirimPesan($nomor, $pesan)
     {
+        // dd($this->gatewayUrl);
         try {
             $response = Http::withHeaders([
                 'Authorization' => 'Bearer ' . $this->apiToken
@@ -27,9 +29,8 @@ class WhatsappService
             // dd($response);
             return $response->successful();
         } catch (\Exception $e) {
-            \Log::error("Gagal kirim WhatsApp: " . $e->getMessage());
+            log::error("Gagal kirim WhatsApp: " . $e->getMessage());
             return false;
         }
     }
-
 }

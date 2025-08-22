@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Anggota;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 class AnggotaController extends Controller
 {
@@ -13,12 +14,12 @@ class AnggotaController extends Controller
     {
         $users = User::all();
         $anggota = Anggota::with('user')->get();
-        return view('admin.anggota.index', compact('users','anggota'));
+        return view('admin.anggota.index', compact('users', 'anggota'));
     }
 
     public function create()
     {
-        $users = User::all(); 
+        $users = User::all();
         return view('admin.anggota.create', compact('users'));
     }
 
@@ -60,9 +61,24 @@ class AnggotaController extends Controller
         return redirect()->back()->with('success', 'Data anggota berhasil diperbarui.');
     }
 
-    public function destroy($id)
+    // public function destroy($id)
+    // {
+    //     Anggota::destroy($id);
+    //     return redirect()->back()->with('delete', 'Data anggota berhasil dihapus.');
+    // }
+    public function keluarkan($id)
     {
-        Anggota::destroy($id);
-        return redirect()->back()->with('delete', 'Data anggota berhasil dihapus.');
+        // dd($anggota);
+        DB::transaction(function () use ($id) {
+            $anggota = Anggota::findOrFail($id)->with('pendaftaran')->first();
+
+            // update status di pendaftaran
+            $anggota->pendaftaran->update(['status' => 'dikeluarkan']);
+
+            // hapus dari tabel anggota
+            $anggota->delete();
+        });
+
+        return  redirect()->back()->with('success', 'Anggota dikeluarkan!');
     }
 }

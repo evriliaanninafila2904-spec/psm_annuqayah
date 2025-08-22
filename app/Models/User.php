@@ -20,7 +20,12 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'nim',
         'password',
+        'pondok',
+        'prodi',
+        'fakultas',
+        'alamat',
         'no_whatsapp',
         'role',
         'status_aktif',
@@ -66,5 +71,10 @@ class User extends Authenticatable
     public function notifikasis()
     {
         return $this->hasMany(Notifikasi::class);
+    }
+
+    public function pendaftaranPaduanSuara()
+    {
+        return $this->hasOne(PendaftaranPaduanSuara::class, 'user_id', 'id');
     }
 }

@@ -6,10 +6,13 @@ const {
 
 const { Boom } = require("@hapi/boom");
 const express = require("express");
-const qrcode = require("qrcode-terminal");
+const QRCode = require("qrcode"); // pastikan install: npm install qrcode
+const qrcodeTerminal = require("qrcode-terminal");
 
 const app = express();
 const port = 8001;
+
+let currentQR = null; // simpan QR di variabel global
 
 app.use(express.json());
 
@@ -18,15 +21,16 @@ async function startSock() {
 
     const sock = makeWASocket({
         auth: state,
-        browser: ["Ubuntu", "Chrome", "22.04.4"],
+        browser: ["Windows", "Chrome", "22.04.4"],
     });
 
     sock.ev.on("connection.update", (update) => {
         const { connection, lastDisconnect, qr } = update;
 
         if (qr) {
+            currentQR = qr; // simpan QR setiap kali diterbitkan
             console.log("📱 Scan QR berikut untuk login WhatsApp:");
-            qrcode.generate(qr, { small: true });
+            qrcodeTerminal.generate(qr, { small: true });
         }
 
         if (connection === "close") {
@@ -37,6 +41,7 @@ async function startSock() {
             if (shouldReconnect) startSock();
         } else if (connection === "open") {
             console.log("✅ Terhubung ke WhatsApp Gateway");
+            currentQR = null; // sudah login, QR tidak perlu lagi
         }
     });
 
@@ -53,7 +58,7 @@ async function startSock() {
         }
 
         const { number, message } = req.body;
-        console.table({number, message});
+        console.table({ number, message });
 
         if (!number || !message) {
             return res.status(400).json({
@@ -65,7 +70,7 @@ async function startSock() {
         try {
             const formattedNumber = number.replace(/\D/g, "");
             const jid = formattedNumber + "@s.whatsapp.net";
-            console.table({formattedNumber, jid})
+            console.table({ formattedNumber, jid });
 
             await sock.sendMessage(jid, { text: message });
 
@@ -85,9 +90,18 @@ async function startSock() {
 
 startSock();
 
-app.get("/", function (req, res) {
-    res.send("On")
-})
+app.get("/get-qr", async (req, res) => {
+    if (!currentQR) {
+        return res.json({ status: false, message: "Tidak ada QR, sudah login atau belum siap." });
+    }
+
+    try {
+        const qrImage = await QRCode.toDataURL(currentQR);
+        res.json({ status: true, qr: qrImage });
+    } catch (err) {
+        res.status(500).json({ status: false, message: "Gagal generate QR" });
+    }
+});
 
 app.listen(port, () => {
     console.log(`🚀 Server WhatsApp Gateway aktif di http://localhost:${port}`);

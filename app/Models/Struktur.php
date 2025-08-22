@@ -9,10 +9,14 @@ class Struktur extends Model
 {
     use HasFactory;
     protected $table = 'struktur';
-    protected $fillable = ['nama', 'devisi_id', 'status', 'gambar'];
+    protected $fillable = ['user_id', 'devisi_id', 'status', 'gambar'];
 
     public function devisi()
     {
-        return $this->belongsTo(Devisi::class);
+        return $this->belongsTo(Devisi::class, 'devisi_id');
+    }
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
     }
 }

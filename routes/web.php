@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\PendaftaranPaduanSuaraController;
+use App\Http\Controllers\PeriodePendaftaranController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\KegiatanController;
@@ -12,7 +14,10 @@ use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\StrukturController;
 use App\Http\Controllers\DevisiController;
 use App\Http\Controllers\JadwalController;
+use App\Http\Controllers\ManajemenUser;
 use App\Http\Controllers\UserLaguController;
+use App\Models\PendaftaranPaduanSuara;
+use App\Models\PeriodePendaftaran;
 use Illuminate\Support\Facades\Auth;
 
 
@@ -29,10 +34,18 @@ use Illuminate\Support\Facades\Auth;
 //  Route::get('/user/home', [HomeController::class, 'index'])->name('user.home');
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/struktur-anggota', [HomeController::class, 'struktur'])->name('struktur');
 
 Auth::routes();
 Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin', [DashboardController::class, 'index'])->name('admin.home');
+    Route::get('/admin/user-manajemen', [ManajemenUser::class, 'index'])->name('admin.user-manajemen');
+    Route::get('/admin/user-manajemen/create-user', [ManajemenUser::class, 'create'])->name('admin.user-manajemen.create');
+    Route::post('/admin/user-manajemen/create-user/store', [ManajemenUser::class, 'store'])->name('admin.user-manajemen.store');
+    Route::get('/admin/user-manajemen/{user}/edit', [ManajemenUser::class, 'edit'])->name('admin.user-manajemen.edit');
+    Route::put('/admin/user-manajemen/{user}', [ManajemenUser::class, 'update'])->name('admin.user-manajemen.update');
+    Route::delete('/admin/user-manajemen/{user}/delete', [ManajemenUser::class, 'destroy'])->name('admin.user-manajemen.delete');
+
     Route::get('admin/kegiatan', [KegiatanController::class, 'index'])->name('kegiatan');
     Route::post('admin/kegiatan/store', [KegiatanController::class, 'store'])->name('kegiatan.store');
     Route::get('admin/kegiatan/{id}/edit', [KegiatanController::class, 'edit'])->name('kegiatan.edit');
@@ -56,6 +69,23 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('admin/dokumentasi/{id}/edit', [DokumentasiController::class, 'edit'])->name('dokumentasi.edit');
     Route::put('admin/dokumentasi/update/{id}', [DokumentasiController::class, 'update'])->name('dokumentasi.update');
     Route::delete('admin/dokumentasi/{id}', [DokumentasiController::class, 'destroy'])->name('dokumentasi.destroy');
+
+    Route::get('admin/anggota/pendaftar-baru', [PendaftaranPaduanSuaraController::class, 'index'])->name('admin.pendaftar-baru');
+
+    // Routes untuk pengaturan periode pendaftaran
+    Route::middleware(['registration.open'])->group(function () {
+
+        Route::prefix('admin/pendaftaran')->name('admin.pendaftaran.')->group(function () {
+            Route::get('/setting', [PeriodePendaftaranController::class, 'index'])->name('setting.index');
+            Route::post('/setting', [PeriodePendaftaranController::class, 'store'])->name('setting.store');
+            Route::put('/setting/{id}', [PeriodePendaftaranController::class, 'update'])->name('setting.update');
+            Route::delete('/setting/{id}/destroy', [PeriodePendaftaranController::class, 'destroy'])->name('setting.destroy');
+            Route::post('/setting/{id}/toggle-status', [PeriodePendaftaranController::class, 'toggleStatus'])->name('setting.toggle-status');
+        });
+    });
+    Route::patch('admin/anggota/pendaftar-baru/{id}/update', [PendaftaranPaduanSuaraController::class, 'updateStatus'])->name('admin.pendaftar-baru.updateStatus');
+    Route::patch('admin/anggota/pendaftar-baru/{id}/keluarkan', [AnggotaController::class, 'keluarkan'])->name('admin.pendaftar-baru.keluarkan');
+    Route::delete('admin/anggota/pendaftar-baru/{id}/destroy', [PendaftaranPaduanSuara::class, 'destroy'])->name('admin.pendaftar-baru.destroy');
 
     Route::get('admin/anggota', [AnggotaController::class, 'index'])->name('anggota');
     Route::get('admin/anggota/create', [AnggotaController::class, 'create'])->name('anggota.create');
@@ -97,7 +127,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 Route::middleware(['auth', 'role:anggota'])->group(function () {
     Route::get('/user/home', [HomeController::class, 'index'])->name('user.home');
     Route::get('/user/jadwal', [JadwalController::class, 'index'])->name('jadwal');
-    Route::get('/user/lagu_cipta', [UserLaguController::class, 'index'])->name('lagu');
+    Route::get('/user/lagu_cipta', [UserLaguController::class, 'index'])->name(name: 'lagu');
+    Route::get('/user/pendaftaran-paduan-suara', [PendaftaranPaduanSuaraController::class, 'create'])->name('pendaftaran');
+    Route::post('/user/pendaftaran-paduan-suara/store', [PendaftaranPaduanSuaraController::class, 'store'])->name('pendaftaran.store');
 });
-
-

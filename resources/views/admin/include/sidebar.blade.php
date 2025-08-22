@@ -160,11 +160,18 @@
                 <span class="menu-title">Dashboard</span>
             </a>
         </li>
+        <li class="nav-item">
+            <a class="nav-link {{ Route::currentRouteName() === 'admin.user-manajemen' ? 'active' : '' }}"
+                href="{{ route('admin.user-manajemen') }}">
+                <i class="icon-grid menu-icon"></i>
+                <span class="menu-title">Manajemen User</span>
+            </a>
+        </li>
 
         {{-- Data Kegiatan (Dropdown) --}}
         @php
-            $kegiatanRoutes = ['kegiatan', 'materi'];
-            $isKegiatanActive = in_array(Route::currentRouteName(), $kegiatanRoutes);
+        $kegiatanRoutes = ['kegiatan', 'materi'];
+        $isKegiatanActive = in_array(Route::currentRouteName(), $kegiatanRoutes);
         @endphp
         <li class="nav-item">
             <a class="nav-link {{ $isKegiatanActive ? '' : 'collapsed' }}" data-bs-toggle="collapse"
@@ -216,12 +223,42 @@
         </li>
 
         {{-- Data Anggota --}}
-        <li class="nav-item">
+        <!-- <li class="nav-item">
             <a class="nav-link {{ Route::currentRouteName() === 'anggota' ? 'active' : '' }}"
                 href="{{ route('anggota') }}">
                 <i class="mdi mdi-account-check menu-icon"></i>
                 <span class="menu-title">Data Anggota</span>
             </a>
+        </li> -->
+
+        @php
+        $anggotaPaduanRoutes = ['Anggota', 'Pendaftar Baru', 'Pendaftaran'];
+        $isAnggotaPaduanActive = in_array(Route::currentRouteName(), $anggotaPaduanRoutes);
+        @endphp
+        <li class="nav-item">
+            <a class="nav-link {{ $isAnggotaPaduanActive ? '' : 'collapsed' }}" data-bs-toggle="collapse"
+                href="#anggotaPaduanMenu" aria-expanded="{{ $isAnggotaPaduanActive ? 'true' : 'false' }}"
+                aria-controls="anggotaPaduanMenu">
+                <i class="mdi mdi-account-check menu-icon"></i>
+                <span class="menu-title">Data Anggota</span>
+                <i class="menu-arrow"></i>
+            </a>
+            <div class="collapse {{ $isAnggotaPaduanActive ? 'show' : '' }}" id="anggotaPaduanMenu">
+                <ul class="nav flex-column sub-menu">
+                    <li class="nav-item">
+                        <a class="nav-link {{ Route::currentRouteName() === 'Anggota' ? 'active' : '' }}"
+                            href="{{ route('anggota') }}">Anggota</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ Route::currentRouteName() === 'Pendaftar Baru' ? 'active' : '' }}"
+                            href="{{ route('admin.pendaftar-baru') }}">Pendaftar Baru</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ Route::currentRouteName() === 'Pendaftar Baru' ? 'active' : '' }}"
+                            href="/admin/pendaftaran/setting">Pendaftaran</a>
+                    </li>
+                </ul>
+            </div>
         </li>
 
         {{-- Data Divisi --}}

@@ -14,10 +14,8 @@ return new class extends Migration
         Schema::create('anggota', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
-            $table->string('nim')->unique();
-            $table->string('jurusan');
-            $table->string('angkatan');
-            $table->enum('posisi_suara', ['Sopran', 'Alto', 'Tenor', 'Bass']);
+            $table->unsignedBigInteger('pendaftaran_id')->nullable();
+            $table->foreign('pendaftaran_id')->references('id')->on('pendaftaran_paduan_suaras');
             $table->timestamps();
         });
     }

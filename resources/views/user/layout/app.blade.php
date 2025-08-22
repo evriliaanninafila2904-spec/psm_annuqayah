@@ -180,46 +180,46 @@
                 <div class="collapse navbar-collapse" id="navbarContent">
                     <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
                         <li class="nav-item"><a class="nav-link active" href="/">Beranda</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/">Tentang</a></li>
+                        <!-- <li class="nav-item"><a class="nav-link" href="/">Tentang</a></li> -->
+                        <li class="nav-item"><a class="nav-link" href="/struktur-anggota">Struktur</a></li>
                         @auth
-                            @if (Auth::user()->role == 'anggota')
-                                <li class="nav-item"><a class="nav-link" href="{{ route('jadwal') }}">Jadwal Kegiatan</a>
-                                </li>
-                                <li class="nav-item"><a class="nav-link" href="{{ route('lagu') }}">Lagu Cipta</a></li>
-                            @endif
+                        @if ($isAvailable)
+                        <li class="nav-item"><a class="nav-link" href="{{ route('jadwal') }}">Jadwal Kegiatan</a>
+                        </li>
+                        <li class="nav-item"><a class="nav-link" href="{{ route('lagu') }}">Lagu Cipta</a></li>
+                        @endif
                         @endauth
-                        <li class="nav-item"><a class="nav-link" href="/">Dokumentasi</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/">Kontak</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ route('pendaftaran') }}">Pendaftaran</a></li>
 
                         @auth
-                            <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle d-flex align-items-center" href="#"
-                                    id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <img src="{{ asset('user/assets/img/user.png') }}" class="rounded-circle me-2"
-                                        width="32" height="32" alt="User Icon">
-                                    <span>{{ Auth::user()->name }}</span>
-                                </a>
-                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-                                    <li><a class="dropdown-item" href="/profil"><i class="bi bi-person-circle me-2"></i>
-                                            Profil</a></li>
-                                    <li>
-                                        <hr class="dropdown-divider">
-                                    </li>
-                                    <li>
-                                        <form method="POST" action="{{ route('logout') }}">
-                                            @csrf
-                                            <button class="dropdown-item text-danger" type="submit"><i
-                                                    class="bi bi-box-arrow-right me-2"></i> Logout</button>
-                                        </form>
-                                    </li>
-                                </ul>
-                            </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#"
+                                id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <img src="{{ asset('user/assets/img/user.png') }}" class="rounded-circle me-2"
+                                    width="32" height="32" alt="User Icon">
+                                <span>{{ Auth::user()->name }}</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                                <li><a class="dropdown-item" href="/profil"><i class="bi bi-person-circle me-2"></i>
+                                        Profil</a></li>
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+                                <li>
+                                    <form method="POST" action="{{ route('logout') }}">
+                                        @csrf
+                                        <button class="dropdown-item text-danger" type="submit"><i
+                                                class="bi bi-box-arrow-right me-2"></i> Logout</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
                         @else
-                            <li class="nav-item ms-3">
-                                <a class="btn btn-login" href="{{ route('login') }}">
-                                    <i class="bi bi-box-arrow-in-right"></i> Login
-                                </a>
-                            </li>
+                        <li class="nav-item ms-3">
+                            <a class="btn btn-login" href="{{ route('login') }}">
+                                <i class="bi bi-box-arrow-in-right"></i> Login
+                            </a>
+                        </li>
                         @endauth
                     </ul>
                 </div>

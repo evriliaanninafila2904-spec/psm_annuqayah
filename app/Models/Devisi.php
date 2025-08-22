@@ -9,7 +9,7 @@ class Devisi extends Model
 {
     use HasFactory;
     protected $table = 'devisi';
-    protected $fillable = ['nama_devisi', 'deskripsi', 'priode'];
+    protected $fillable = ['nama_devisi', 'deskripsi', 'periode'];
 
     public function struktur()
     {
